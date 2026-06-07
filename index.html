@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IMG CONVERTER | 新春科技</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #D70050;
+      --gold: #FFD700;
+      --gold-light: #FFF4B8;
+      --dark: #0A0A0F;
+      --dark-card: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glow: rgba(215, 0, 80, 0.4);
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--dark);
+      color: #FFFFFF;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* BACKGROUND EFFECTS */
+    .bg-effects {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-gradient {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.5;
+    }
+
+    .bg-gradient-1 {
+      top: -200px;
+      left: -200px;
+      background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+    }
+
+    .bg-gradient-2 {
+      bottom: -300px;
+      right: -200px;
+      background: radial-gradient(circle, #8B0000 0%, transparent 70%);
+    }
+
+    .bg-gradient-3 {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(215, 0, 80, 0.2) 0%, transparent 50%);
+      width: 800px;
+      height: 800px;
+    }
+
+    /* GRAIN OVERLAY */
+    .grain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .logo span {
+      color: var(--primary);
+      text-shadow: 0 0 30px var(--glow);
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+    }
+
+    .header-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    .header-badge::before {
+      content: '✦';
+      color: var(--gold);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* MAIN */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 4px 12px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      letter-spacing: 2px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--glass-border), transparent);
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      position: relative;
+      border: 1px dashed var(--glass-border);
+      border-radius: 24px;
+      padding: 64px 48px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--dark-card);
+      backdrop-filter: blur(20px);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(215, 0, 80, 0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 60px -20px var(--glow);
+    }
+
+    .upload-zone:hover::before {
+      opacity: 1;
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(215, 0, 80, 0.15);
+    }
+
+    .upload-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #8B0000);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 40px var(--glow);
+    }
+
+    .upload-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 2px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* IMAGE GRID */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .image-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      transition: all 0.3s;
+    }
+
+    .image-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+    }
+
+    .image-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-card .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.8) 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .image-card:hover .overlay {
+      opacity: 1;
+    }
+
+    .image-card .info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+    }
+
+    .image-card:hover .info {
+      transform: translateY(0);
+    }
+
+    .image-card .filename {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: white;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .image-card .dimensions {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(215, 0, 80, 0.9);
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+
+    .image-card:hover .remove-btn {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .remove-btn:hover {
+      background: var(--primary);
+      box-shadow: 0 0 20px var(--glow);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-badge.pending {
+      background: rgba(0, 0, 0, 0.6);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .status-badge.processing {
+      background: rgba(215, 0, 80, 0.6);
+      color: white;
+      animation: statusPulse 1.5s infinite;
+    }
+
+    .status-badge.done {
+      background: rgba(0, 200, 83, 0.6);
+      color: white;
+    }
+
+    .status-badge.error {
+      background: rgba(255, 61, 0, 0.6);
+      color: white;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
+      50% { box-shadow: 0 0 20px 5px var(--glow); }
+    }
+
+    /* CONTROLS */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 32px;
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .control-group h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group h3::before {
+      content: '◆';
+      color: var(--primary);
+      font-size: 8px;
+    }
+
+    .aspect-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .aspect-btn {
+      padding: 14px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .aspect-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .aspect-btn.active {
+      background: linear-gradient(135deg, var(--primary), #8B0000);
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 20px -5px var(--glow);
+    }
+
+    .custom-aspect {
+      display: none;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .custom-aspect.active {
+      display: flex;
+    }
+
+    .custom-aspect input {
+      flex: 1;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .custom-aspect input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .custom-aspect span {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .info-panel {
+      background: linear-gradient(135deg, rgba(215, 0, 80, 0.1), transparent);
+      border: 1px solid rgba(215, 0, 80, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    /* PROCESS SECTION */
+    .process-section {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .process-btn {
+      flex: 1;
+      padding: 20px 40px;
+      background: linear-gradient(135deg, var(--primary), #8B0000);
+      border: none;
+      border-radius: 16px;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .process-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .process-btn:hover:not(:disabled)::before {
+      left: 100%;
+    }
+
+    .process-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 60px -20px var(--glow);
+    }
+
+    .process-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      cursor: not-allowed;
+    }
+
+    .image-count {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 32px;
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+    }
+
+    .image-count .num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .image-count .label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+    }
+
+    /* PROGRESS */
+    .progress-section {
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px 32px;
+      backdrop-filter: blur(20px);
+      margin-bottom: 32px;
+      display: none;
+    }
+
+    .progress-section.active {
+      display: block;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .progress-value {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      border-radius: 3px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 20px var(--glow);
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 24px 48px;
+      border-top: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      main {
+        padding: 24px;
+      }
+
+      header {
+        padding: 20px 24px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .process-section {
+        flex-direction: column;
+      }
+
+      .image-count {
+        flex-direction: row;
+        gap: 16px;
+      }
+
+      .image-count .num {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-effects">
+    <div class="bg-gradient bg-gradient-1"></div>
+    <div class="bg-gradient bg-gradient-2"></div>
+    <div class="bg-gradient bg-gradient-3"></div>
+  </div>
+  <div class="grain"></div>
+
+  <header>
+    <div>
+      <div class="logo">IMG<span>.</span>CONVERTER</div>
+      <div class="logo-sub">科技新春 · 东方美学</div>
+    </div>
+    <div class="header-badge">NEO-GLASS UI</div>
+  </header>
+
+  <main>
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">选择图片</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">+</div>
+      <div class="upload-title">拖拽或点击上传</div>
+      <div class="upload-sub">支持 PNG / WEBP / BMP / GIF · 最多10张</div>
+      <input type="file" id="fileInput" multiple accept="image/*">
+    </div>
+
+    <div id="imageList"></div>
+
+    <div class="controls" id="controls" style="display: none;">
+      <div class="control-group">
+        <h3>画布比例</h3>
+        <div class="aspect-options">
+          <button class="aspect-btn active" data-aspect="original">原始</button>
+          <button class="aspect-btn" data-aspect="1:1">1:1</button>
+          <button class="aspect-btn" data-aspect="4:3">4:3</button>
+          <button class="aspect-btn" data-aspect="16:9">16:9</button>
+          <button class="aspect-btn" data-aspect="3:2">3:2</button>
+          <button class="aspect-btn" data-aspect="custom">自定义</button>
+        </div>
+        <div class="custom-aspect" id="customAspect">
+          <input type="number" id="customWidth" placeholder="宽">
+          <span>:</span>
+          <input type="number" id="customHeight" placeholder="高">
+        </div>
+      </div>
+      <div class="control-group">
+        <h3>输出配置</h3>
+        <div class="info-panel">
+          <div class="info-row">
+            <span class="info-label">格式</span>
+            <span class="info-value">JPEG</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">质量</span>
+            <span class="info-value">95%</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">自动保存</span>
+            <span class="info-value">已启用</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="process-section" id="processSection" style="display: none;">
+      <button class="process-btn" id="processBtn" disabled>开始转换</button>
+      <div class="image-count">
+        <div class="num"><span id="imageCount">0</span></div>
+        <div class="label">/ 10 图片</div>
+      </div>
+    </div>
+
+    <div class="progress-section" id="progressSection">
+      <div class="progress-header">
+        <div class="progress-label">处理进度</div>
+        <div class="progress-value"><span id="progressPercent">0</span>%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div>Powered by <span>Canvas API</span></div>
+    <div>2026 · <span>Neo-Glass</span> Design</div>
+  </footer>
+
+  <script>
+    const MAX_IMAGES = 10;
+    let images = [];
+    let selectedAspect = 'original';
+
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const imageList = document.getElementById('imageList');
+    const controls = document.getElementById('controls');
+    const processSection = document.getElementById('processSection');
+    const processBtn = document.getElementById('processBtn');
+    const progressSection = document.getElementById('progressSection');
+    const progressFill = document.getElementById('progressFill');
+    const progressPercent = document.getElementById('progressPercent');
+    const customAspectDiv = document.getElementById('customAspect');
+    const imageCountEl = document.getElementById('imageCount');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      const remaining = MAX_IMAGES - images.length;
+      const toAdd = Array.from(files).slice(0, remaining);
+
+      toAdd.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            images.push({
+              id: Date.now() + Math.random(),
+              file: file,
+              name: file.name,
+              width: img.width,
+              height: img.height,
+              dataUrl: e.target.result,
+              status: 'pending'
+            });
+            renderImages();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderImages() {
+      imageCountEl.textContent = images.length;
+
+      if (images.length === 0) {
+        imageList.innerHTML = '';
+        controls.style.display = 'none';
+        processSection.style.display = 'none';
+        return;
+      }
+
+      controls.style.display = 'grid';
+      processSection.style.display = 'flex';
+      processBtn.disabled = images.some(i => i.status === 'processing');
+
+      imageList.innerHTML = `<div class="image-grid">${images.map(img => `
+        <div class="image-card" data-id="${img.id}">
+          <img src="${img.dataUrl}" alt="${img.name}">
+          <button class="remove-btn" onclick="removeImage(${img.id})">×</button>
+          <span class="status-badge ${img.status}">${
+            img.status === 'pending' ? '待处理' :
+            img.status === 'processing' ? '处理中' :
+            img.status === 'done' ? '已完成' :
+            img.status === 'error' ? '失败' : img.status
+          }</span>
+          <div class="overlay"></div>
+          <div class="info">
+            <div class="filename">${img.name}</div>
+            <div class="dimensions">${img.width} × ${img.height}</div>
+          </div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function removeImage(id) {
+      images = images.filter(img => img.id !== id);
+      renderImages();
+    }
+
+    document.querySelectorAll('.aspect-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.aspect-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAspect = btn.dataset.aspect;
+        customAspectDiv.classList.toggle('active', selectedAspect === 'custom');
+      });
+    });
+
+    processBtn.addEventListener('click', async () => {
+      processBtn.disabled = true;
+      progressSection.classList.add('active');
+
+      let customW = 1, customH = 1;
+      if (selectedAspect === 'custom') {
+        customW = parseInt(document.getElementById('customWidth').value) || 1;
+        customH = parseInt(document.getElementById('customHeight').value) || 1;
+      }
+
+      for (let i = 0; i < images.length; i++) {
+        const img = images[i];
+        img.status = 'processing';
+        renderImages();
+
+        try {
+          const targetAspect = getTargetAspect(img.width, img.height);
+          const { canvas } = await createCanvas(img, targetAspect, customW, customH);
+          const blob = await canvasToJpg(canvas);
+          await saveFile(blob, img.name);
+          img.status = 'done';
+        } catch (err) {
+          console.error(err);
+          img.status = 'error';
+        }
+
+        renderImages();
+        updateProgress(i + 1, images.length);
+      }
+
+      processBtn.disabled = false;
+      processBtn.textContent = '转换完成 ✓';
+      setTimeout(() => {
+        processBtn.textContent = '开始转换';
+      }, 3000);
+    });
+
+    function getTargetAspect() {
+      switch (selectedAspect) {
+        case '1:1': return { w: 1, h: 1 };
+        case '4:3': return { w: 4, h: 3 };
+        case '16:9': return { w: 16, h: 9 };
+        case '3:2': return { w: 3, h: 2 };
+        default: return null;
+      }
+    }
+
+    async function createCanvas(imgData, targetAspect, customW, customH) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let finalW = img.width;
+          let finalH = img.height;
+
+          if (targetAspect) {
+            const srcAspect = img.width / img.height;
+            const targetRatio = targetAspect.w / targetAspect.h;
+            if (srcAspect > targetRatio) {
+              finalH = img.height;
+              finalW = finalH * targetRatio;
+            } else {
+              finalW = img.width;
+              finalH = finalW / targetRatio;
+            }
+          } else if (customW && customH) {
+            const targetRatio = customW / customH;
+            const srcAspect = img.width / img.height;
+            if (srcAspect > targetRatio) {
+              finalH = img.height;
+              finalW = finalH * targetRatio;
+            } else {
+              finalW = img.width;
+              finalH = finalW / targetRatio;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(finalW);
+          canvas.height = Math.round(finalH);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, finalW, finalH);
+          resolve({ canvas });
+        };
+        img.src = imgData.dataUrl;
+      });
+    }
+
+    function canvasToJpg(canvas) {
+      return new Promise((resolve) => {
+        canvas.toBlob(resolve, 'image/jpeg', 0.95);
+      });
+    }
+
+    async function saveFile(blob, originalName) {
+      const baseName = originalName.replace(/\.[^.]+$/, '');
+      const fileName = `${baseName}_converted.jpg`;
+
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'JPEG Image',
+              accept: { 'image/jpeg': ['.jpg', '.jpeg'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return;
+        } catch (e) {
+          if (e.name !== 'AbortError') console.warn('File System Access API failed');
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateProgress(current, total) {
+      const percent = Math.round((current / total) * 100);
+      progressFill.style.width = `${percent}%`;
+      progressPercent.textContent = percent;
+    }
+  </script>
+</body>
+</html>
